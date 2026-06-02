@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - P-Restaurant Services</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f4f4;
+        }
+
+        .container{
+            width:90%;
+            margin:auto;
+            padding:30px 0;
+        }
+
+        .header{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:30px;
+        }
+
+        .header h1{
+            color:#ff6b00;
+        }
+
+        .search-box{
+            padding:10px;
+            width:250px;
+            border:1px solid #ccc;
+            border-radius:5px;
+        }
+
+        .menu-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+            gap:25px;
+        }
+
+        .card{
+            background:white;
+            border-radius:10px;
+            overflow:hidden;
+            box-shadow:0 2px 10px rgba(0,0,0,0.1);
+            transition:0.3s;
+        }
+
+        .card:hover{
+            transform:translateY(-5px);
+        }
+
+        .card img{
+            width:100%;
+            height:200px;
+            object-fit:cover;
+        }
+
+        .card-content{
+            padding:15px;
+        }
+
+        .card-content h3{
+            margin-bottom:10px;
+        }
+
+        .price{
+            color:#ff6b00;
+            font-weight:bold;
+            margin-bottom:10px;
+        }
+
+        .btn{
+            width:100%;
+            padding:10px;
+            border:none;
+            background:#ff6b00;
+            color:white;
+            cursor:pointer;
+            border-radius:5px;
+        }
+
+        .btn:hover{
+            background:#e65c00;
+        }
+
+        .top-actions{
+            margin-bottom:20px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:10px;
+        }
+
+        .cart-btn{
+            text-decoration:none;
+            background:#28a745;
+            color:white;
+            padding:10px 15px;
+            border-radius:5px;
+        }
+
+        .logout-btn{
+            background:#dc3545;
+            color:white;
+            border:none;
+            padding:10px 15px;
+            cursor:pointer;
+            border-radius:5px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">P-Restaurant Services</div>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="menu.html">Menu</a></li>
+            <li><a href="cart.html">Cart</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+
+        <div class="top-actions">
+            <a href="cart.html" class="cart-btn">
+                View Cart
+            </a>
+
+            <button class="logout-btn" onclick="logout()">
+                Logout
+            </button>
+        </div>
+
+        <div class="header">
+            <h1>Restaurant Menu</h1>
+
+            <input
+                type="text"
+                id="search"
+                class="search-box"
+                placeholder="Search food..."
+                onkeyup="searchFood()"
+            >
+        </div>
+
+        <div id="menuContainer" class="menu-grid"></div>
+
+    </div>
+
+    <script>
+        const menuItems = [
+            {
+                id:1,
+                name:"Paneer Pizza",
+                price:299,
+                image:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800"
+            },
+            {
+                id:2,
+                name:"Veg Burger",
+                price:149,
+                image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800"
+            },
+            {
+                id:3,
+                name:"French Fries",
+                price:99,
+                image:"https://images.unsplash.com/photo-1576107232684-1279f390859f?w=800"
+            },
+            {
+                id:4,
+                name:"Pasta",
+                price:199,
+                image:"https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800"
+            },
+            {
+                id:5,
+                name:"Healthy Salad",
+                price:179,
+                image:"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800"
+            },
+            {
+                id:6,
+                name:"Cold Coffee",
+                price:129,
+                image:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800"
+            }
+        ];
+
+        function displayMenu(items){
+
+            const container =
+                document.getElementById("menuContainer");
+
+            container.innerHTML = "";
+
+            items.forEach(item => {
+
+                container.innerHTML += `
+                    <div class="card">
+                        <img src="${item.image}" alt="${item.name}">
+
+                        <div class="card-content">
+                            <h3>${item.name}</h3>
+
+                            <p class="price">
+                                ₹${item.price}
+                            </p>
+
+                            <button
+                                class="btn"
+                                onclick="addToCart(${item.id})">
+                                Add To Cart
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function addToCart(id){
+
+            const selectedItem =
+                menuItems.find(item => item.id === id);
+
+            let cart =
+                JSON.parse(localStorage.getItem("cart")) || [];
+
+            const existingItem =
+                cart.find(item => item.id === id);
+
+            if(existingItem){
+                existingItem.quantity += 1;
+            }else{
+                cart.push({
+                    ...selectedItem,
+                    quantity:1
+                });
+            }
+
+            localStorage.setItem(
+                "cart",
+                JSON.stringify(cart)
+            );
+
+            alert("Item Added To Cart!");
+        }
+
+        function searchFood(){
+
+            const searchValue =
+                document.getElementById("search")
+                .value
+                .toLowerCase();
+
+            const filteredItems =
+                menuItems.filter(item =>
+                    item.name
+                    .toLowerCase()
+                    .includes(searchValue)
+                );
+
+            displayMenu(filteredItems);
+        }
+
+        function logout(){
+
+            localStorage.removeItem("loggedInUser");
+
+            window.location.href = "login.html";
+        }
+
+        const loggedInUser =
+            localStorage.getItem("loggedInUser");
+
+        if(!loggedInUser){
+            alert("Please Login First!");
+            window.location.href = "login.html";
+        }
+
+        displayMenu(menuItems);
+    </script>
+
+</body>
+</html>
